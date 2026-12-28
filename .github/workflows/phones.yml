@@ -47,10 +47,10 @@ jobs:
         include:
           - {api: 36, profile: pixel_7}
           - {api: 33, profile: pixel_3a}
-          - {api: 30, profile: Nexus 5}
+          - {api: 31, profile: pixel, size: small}
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env: {PLATFORM: android, DEVICE: "${{ matrix.profile }}"}
+    env: {PLATFORM: android, DEVICE: "${{ matrix.profile }}", SIZE: "${{ matrix.size }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
