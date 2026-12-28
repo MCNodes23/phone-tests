@@ -1,0 +1,74 @@
+name: phones
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "all, fullpage, iphone or android"
+        default: all
+permissions:
+  contents: read
+jobs:
+  fullpage:
+    if: inputs.only == 'all' || inputs.only == 'fullpage'
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && swiftc fullpage.swift -o fullpage && ./fullpage https://zarshbooks.com/ out/fullpage.pdf && sips -s format png out/fullpage.pdf --out out/fullpage.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fullpage, path: out}
+  iphone:
+    if: inputs.only == 'all' || inputs.only == 'iphone'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: xcode-27, os: "27.2", device: iPhone 17, id: iphone-17}
+          - {runner: xcode-27, os: "27.2", device: iPhone 18 Pro Max, id: iphone-18-pro-max}
+          - {runner: macos-15, os: "18.5", device: iPhone SE (3rd generation), id: iphone-se}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env: {PLATFORM: ios, OS: "${{ matrix.os }}", DEVICE: "${{ matrix.device }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund && npx appium driver install xcuitest
+      - run: bash run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.id }}", path: out}
+  android:
+    if: inputs.only == 'all' || inputs.only == 'android'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 36, profile: pixel_7}
+          - {api: 33, profile: pixel_3a}
+          - {api: 30, profile: Nexus 5}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env: {PLATFORM: android, DEVICE: "${{ matrix.profile }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Let the emulator use the processor's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm install --no-audit --no-fund && npx appium driver install uiautomator2
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: false
+          script: bash run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "android-${{ matrix.api }}", path: out}
