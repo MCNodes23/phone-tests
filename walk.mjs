@@ -35,7 +35,9 @@ const down=async(name,most=14)=>{
   await wait(1100);await shot(`${name}-${i}`);
  }
 };
-await open('/'); // counted flag set; the reload below starts clean
+// A borrowed Mac can be very slow at first, so the first visit gets several tries. It sets the counted flag; the reload below starts clean.
+await phone.setTimeout({script:120000,pageLoad:180000});
+for(let left=5;;left--){try{await open('/');break;}catch(error){if(!left)throw error;console.log('not ready',String(error.message).split('\n')[0]);await wait(20000);}}
 await step('front',async()=>{await open('/');await wait(7000);await shot('front');
  const about=await phone.execute(()=>({agent:navigator.userAgent,screen:`${innerWidth}x${innerHeight}`,book3d:!!document.querySelector('.is-deep')}));
  console.log(JSON.stringify(about));writeFileSync('out/phone.json',JSON.stringify(about,null,1));
