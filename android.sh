@@ -1,4 +1,7 @@
 # Opens Chrome once, so its welcome screen does not close the test's tab later.
+echo "_ --disable-fre --no-first-run --no-default-browser-check" > flags
+adb push flags /data/local/tmp/chrome-command-line
+adb shell chmod 644 /data/local/tmp/chrome-command-line
 adb shell am set-debug-app --persistent com.android.chrome
 # "small" is a cheap phone: 360 by 640 points.
 if [ "$SIZE" = small ]; then
