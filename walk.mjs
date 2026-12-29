@@ -6,14 +6,14 @@ const SITE='https://zarshbooks.com',IOS=process.env.PLATFORM==='ios';
 const problems=[];let shots=0;
 const phone=await remote({hostname:'127.0.0.1',port:4723,logLevel:'warn',connectionRetryTimeout:900000,capabilities:IOS
  ?{platformName:'iOS',browserName:'Safari','appium:automationName':'XCUITest','appium:deviceName':process.env.DEVICE,'appium:platformVersion':process.env.OS,'appium:nativeWebTap':true,'appium:wdaLaunchTimeout':600000,'appium:simulatorStartupTimeout':400000,'appium:newCommandTimeout':300}
- :{platformName:'Android',browserName:'Chrome','wdio:enforceWebDriverClassic':true,'appium:automationName':'UiAutomator2','appium:nativeWebScreenshot':true,'appium:chromeOptions':{args:['--disable-fre','--no-first-run','--no-default-browser-check']},'appium:uiautomator2ServerInstallTimeout':180000,'appium:adbExecTimeout':180000,'appium:newCommandTimeout':300}});
+ :{platformName:'Android',browserName:'Chrome','wdio:enforceWebDriverClassic':true,'appium:noReset':true,'appium:automationName':'UiAutomator2','appium:nativeWebScreenshot':true,'appium:chromeOptions':{args:['--disable-fre','--no-first-run','--no-default-browser-check']},'appium:uiautomator2ServerInstallTimeout':180000,'appium:adbExecTimeout':180000,'appium:newCommandTimeout':300}});
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 const shot=async name=>writeFileSync(`out/${String(++shots).padStart(2,'0')}-${name}.png`,await phone.takeScreenshot(),'base64');
 const check=async where=>{
  const bad=await phone.execute(()=>{
   const list=[],seen=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
   if(document.documentElement.scrollWidth>innerWidth+1)list.push(`page is ${document.documentElement.scrollWidth} wide on a ${innerWidth} screen`);
-  for(const img of document.images)if(seen(img)&&!(img.complete&&img.naturalWidth))list.push(`picture not loaded: ${img.src.split('/').pop()}`);
+  for(const img of document.images)if(seen(img)&&img.getBoundingClientRect().top<innerHeight&&img.getBoundingClientRect().bottom>0&&!(img.complete&&img.naturalWidth))list.push(`picture not loaded: ${img.src.split('/').pop()}`);
   for(const e of document.querySelectorAll('a,button'))if(seen(e)&&getComputedStyle(e).overflow!=='visible'){const words=document.createRange(),box=e.getBoundingClientRect();words.selectNodeContents(e);if([...words.getClientRects()].some(r=>r.width>1&&(r.right>box.right+1||r.left<box.left-1)))list.push(`text cut off: ${e.textContent.slice(0,40)}`);}
   return list;
  });
@@ -32,7 +32,7 @@ const down=async(name,most=14)=>{
  for(let i=1;i<=most;i++){
   const more=await phone.execute(()=>{const from=scrollY;scrollBy({top:innerHeight*.8,behavior:'instant'});return scrollY>from+4;});
   if(!more)break;
-  await wait(1100);await shot(`${name}-${i}`);
+  await wait(1100);await shot(`${name}-${i}`);await check(`${name} ${i}`);
  }
 };
 // A borrowed Mac can be very slow at first, so the first visit gets several tries. It sets the counted flag; the reload below starts clean.
