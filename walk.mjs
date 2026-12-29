@@ -61,6 +61,8 @@ await step('quiz',async()=>{await open('/quiz');await shot('quiz');await landed(
  if(!await answer()&&!await answer())throw new Error('a tap on an answer did nothing');
  await shot('quiz-answer');await check('quiz');});
 await step('books',async()=>{await open('/books');await wait(1500);await shot('books');await landed('books','books');await check('books');});
+await step('menu-link',async()=>{await open('/');await (await phone.$('.menu-button')).click();await wait(900);
+ await phone.execute(()=>[...document.querySelectorAll('a[href="/quiz"]')].find(a=>a.offsetWidth).click());await wait(2500);await shot('menu-link');await landed('menu link','quiz');});
 await step('book-page',async()=>{const path=await phone.execute(()=>document.querySelector('.collection li a').getAttribute('href'));await open(path);await shot('book-page');await down('book-page',6);await check('book page');});
 await step('chapter-one',async()=>{await open('/read/ai-from-zero');await wait(3000);await shot('reader-cover');
  await (await phone.$('button[aria-label="Contents"]')).click();await wait(700);await shot('reader-contents');
