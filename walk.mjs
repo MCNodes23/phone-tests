@@ -48,8 +48,8 @@ await step('front',async()=>{await open('/');await wait(7000);await shot('front'
  console.log(JSON.stringify(about));writeFileSync('out/phone.json',JSON.stringify(about,null,1));
  await down('front');await check('front');});
 await step('menu',async()=>{await open('/');await (await phone.$('.menu-button')).click();await wait(900);await shot('menu');});
-await step('quiz',async()=>{await open('/quiz');await shot('quiz');const answer=async()=>{await (await phone.$$('.option')[0]).click();await wait(1200);return phone.execute(()=>!!document.querySelector('.option.right,.option.wrong'));};
- // Safari's own tip bubble can swallow the first tap, so a second one is allowed.
+await step('quiz',async()=>{await open('/quiz');await shot('quiz');const answer=async()=>{await phone.execute(()=>scrollBy({top:document.querySelector('.option').getBoundingClientRect().top-innerHeight*.3,behavior:'instant'}));await wait(800);await (await phone.$$('.option')[0]).click();await wait(1200);return phone.execute(()=>!!document.querySelector('.option.right,.option.wrong'));};
+ // Safari's own tip bubble covers the lower half of the screen, so the answers are scrolled above it first.
  if(!await answer()&&!await answer())throw new Error('a tap on an answer did nothing');
  await shot('quiz-answer');await check('quiz');});
 await step('books',async()=>{await open('/books');await wait(1500);await shot('books');await check('books');});
