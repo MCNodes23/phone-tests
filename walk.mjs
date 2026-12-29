@@ -14,7 +14,7 @@ const check=async where=>{
   const list=[],seen=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
   if(document.documentElement.scrollWidth>innerWidth+1)list.push(`page is ${document.documentElement.scrollWidth} wide on a ${innerWidth} screen`);
   for(const img of document.images)if(seen(img)&&!(img.complete&&img.naturalWidth))list.push(`picture not loaded: ${img.src.split('/').pop()}`);
-  for(const e of document.querySelectorAll('a,button'))if(seen(e)&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')list.push(`text cut off: ${e.textContent.slice(0,40)}`);
+  for(const e of document.querySelectorAll('a,button'))if(seen(e)&&getComputedStyle(e).overflow!=='visible'){const words=document.createRange(),box=e.getBoundingClientRect();words.selectNodeContents(e);if([...words.getClientRects()].some(r=>r.width>1&&(r.right>box.right+1||r.left<box.left-1)))list.push(`text cut off: ${e.textContent.slice(0,40)}`);}
   return list;
  });
  bad.forEach(text=>{problems.push(`${where}: ${text}`);});
