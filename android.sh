@@ -2,6 +2,8 @@
 echo "_ --disable-fre --no-first-run --no-default-browser-check" > flags
 adb push flags /data/local/tmp/chrome-command-line
 adb shell chmod 644 /data/local/tmp/chrome-command-line
+# Android 13 and later: without this Chrome opens with a question about notifications.
+adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS || true
 adb shell am set-debug-app --persistent com.android.chrome
 # "small" is a cheap phone: 360 by 640 points.
 if [ "$SIZE" = small ]; then
