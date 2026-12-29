@@ -28,6 +28,14 @@ const step=async(name,run)=>{
  try{await run();console.log('ok',name);}
  catch(error){problems.push(`${name}: ${String(error.message).split('\n')[0]}`);await shot(`failed-${name}`).catch(()=>{});}
 };
+// A direct link has to land on its own part of the page, not at the top.
+const landed=async(where,id)=>{
+ const look=()=>phone.execute(id=>{const e=document.getElementById(id);return {top:e?Math.round(e.getBoundingClientRect().top):null,scrollY:Math.round(scrollY),tall:document.documentElement.scrollHeight,innerHeight,type:performance.getEntriesByType('navigation')[0]?.type,path:location.pathname,back:history.scrollRestoration,at:document.activeElement?.id};},id);
+ const first=await look();if(first.top!==null&&Math.abs(first.top)<150)return;
+ const instant=await phone.execute(id=>{document.getElementById(id)?.scrollIntoView({behavior:'instant'});return Math.round(scrollY);},id);
+ await wait(1500);console.log(where,'landed',JSON.stringify({first,instant,later:await look()}));
+ problems.push(`${where}: a direct link opened in the wrong place, ${JSON.stringify(first)}`);
+};
 const down=async(name,most=14)=>{
  for(let i=1;i<=most;i++){
   const more=await phone.execute(()=>{const from=scrollY;scrollBy({top:innerHeight*.8,behavior:'instant'});return scrollY>from+4;});
@@ -48,11 +56,11 @@ await step('front',async()=>{await open('/');await wait(7000);await shot('front'
  console.log(JSON.stringify(about));writeFileSync('out/phone.json',JSON.stringify(about,null,1));
  await down('front');await check('front');});
 await step('menu',async()=>{await open('/');await (await phone.$('.menu-button')).click();await wait(900);await shot('menu');});
-await step('quiz',async()=>{await open('/quiz');await shot('quiz');const answer=async()=>{await phone.execute(()=>scrollBy({top:document.querySelector('.option').getBoundingClientRect().top-innerHeight*.3,behavior:'instant'}));await wait(800);await (await phone.$$('.option')[0]).click();await wait(1200);return phone.execute(()=>!!document.querySelector('.option.right,.option.wrong'));};
+await step('quiz',async()=>{await open('/quiz');await shot('quiz');await landed('quiz','quiz');const answer=async()=>{await phone.execute(()=>scrollBy({top:document.querySelector('.option').getBoundingClientRect().top-innerHeight*.3,behavior:'instant'}));await wait(800);await (await phone.$$('.option')[0]).click();await wait(1200);return phone.execute(()=>!!document.querySelector('.option.right,.option.wrong'));};
  // Safari's own tip bubble covers the lower half of the screen, so the answers are scrolled above it first.
  if(!await answer()&&!await answer())throw new Error('a tap on an answer did nothing');
  await shot('quiz-answer');await check('quiz');});
-await step('books',async()=>{await open('/books');await wait(1500);await shot('books');await check('books');});
+await step('books',async()=>{await open('/books');await wait(1500);await shot('books');await landed('books','books');await check('books');});
 await step('book-page',async()=>{const path=await phone.execute(()=>document.querySelector('.collection li a').getAttribute('href'));await open(path);await shot('book-page');await down('book-page',6);await check('book page');});
 await step('chapter-one',async()=>{await open('/read/ai-from-zero');await wait(3000);await shot('reader-cover');
  await (await phone.$('button[aria-label="Contents"]')).click();await wait(700);await shot('reader-contents');
