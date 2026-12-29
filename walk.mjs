@@ -43,8 +43,9 @@ await step('front',async()=>{await open('/');await wait(7000);await shot('front'
  console.log(JSON.stringify(about));writeFileSync('out/phone.json',JSON.stringify(about,null,1));
  await down('front');await check('front');});
 await step('menu',async()=>{await open('/');await (await phone.$('.menu-button')).click();await wait(900);await shot('menu');});
-await step('quiz',async()=>{await open('/quiz');await shot('quiz');await (await phone.$$('.option')[0]).click();await wait(1200);
- if(!await phone.execute(()=>!!document.querySelector('.option.right,.option.wrong')))throw new Error('a tap on an answer did nothing');
+await step('quiz',async()=>{await open('/quiz');await shot('quiz');const answer=async()=>{await (await phone.$$('.option')[0]).click();await wait(1200);return phone.execute(()=>!!document.querySelector('.option.right,.option.wrong'));};
+ // Safari's own tip bubble can swallow the first tap, so a second one is allowed.
+ if(!await answer()&&!await answer())throw new Error('a tap on an answer did nothing');
  await shot('quiz-answer');await check('quiz');});
 await step('books',async()=>{await open('/books');await wait(1500);await shot('books');await check('books');});
 await step('book-page',async()=>{const path=await phone.execute(()=>document.querySelector('.collection li a').getAttribute('href'));await open(path);await shot('book-page');await down('book-page',6);await check('book page');});
@@ -59,7 +60,10 @@ await step('free-copy',async()=>{await open('/?free');await wait(1500);await sho
  if(!await email.isExisting()){const other=await (await phone.$('.overlay')).$('button=Use my email instead');await other.click();await wait(700);}
  await (await phone.$('.overlay input[type=email]')).click();await wait(1800);await shot('free-copy-keyboard');await check('free copy');});
 await step('small-print',async()=>{await open('/privacy');await shot('privacy');await check('privacy');await open('/nosuch');await shot('lost');await check('lost page');});
-await step('sideways',async()=>{await open('/');await phone.setOrientation('LANDSCAPE');await wait(5000);await shot('sideways');await check('sideways');await phone.setOrientation('PORTRAIT');await wait(1000);});
+await step('sideways',async()=>{await open('/');await phone.setOrientation('LANDSCAPE');await wait(5000);await shot('sideways');await check('sideways');
+ const words=await phone.execute(()=>{const copy=document.querySelector('.hero .beat-copy');if(!copy)return null;const box=copy.getBoundingClientRect();return {opacity:+getComputedStyle(copy).opacity,top:box.top,height:box.height,scrollY,innerHeight,seen:visualViewport.height,above:visualViewport.offsetTop};});
+ console.log('sideways',JSON.stringify(words));if(words&&words.opacity<.95)problems.push(`sideways: the headline is washed out ${JSON.stringify(words)}`);
+ await phone.setOrientation('PORTRAIT');await wait(1000);});
 await phone.deleteSession().catch(()=>{});
 writeFileSync('out/problems.txt',problems.join('\n')||'none');
 console.log(problems.length?`PROBLEMS\n${problems.join('\n')}`:'no problems found');
