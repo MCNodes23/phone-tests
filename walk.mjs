@@ -6,7 +6,7 @@ const SITE='https://zarshbooks.com',IOS=process.env.PLATFORM==='ios';
 const problems=[];let shots=0;
 const phone=await remote({hostname:'127.0.0.1',port:4723,logLevel:'warn',connectionRetryTimeout:900000,capabilities:IOS
  ?{platformName:'iOS',browserName:'Safari','appium:automationName':'XCUITest','appium:deviceName':process.env.DEVICE,'appium:platformVersion':process.env.OS,'appium:nativeWebTap':true,'appium:wdaLaunchTimeout':600000,'appium:simulatorStartupTimeout':400000,'appium:newCommandTimeout':300}
- :{platformName:'Android',browserName:'Chrome','appium:automationName':'UiAutomator2','appium:nativeWebScreenshot':true,'appium:chromeOptions':{args:['--disable-fre','--no-first-run','--no-default-browser-check']},'appium:uiautomator2ServerInstallTimeout':180000,'appium:adbExecTimeout':180000,'appium:newCommandTimeout':300}});
+ :{platformName:'Android',browserName:'Chrome','wdio:enforceWebDriverClassic':true,'appium:automationName':'UiAutomator2','appium:nativeWebScreenshot':true,'appium:chromeOptions':{args:['--disable-fre','--no-first-run','--no-default-browser-check']},'appium:uiautomator2ServerInstallTimeout':180000,'appium:adbExecTimeout':180000,'appium:newCommandTimeout':300}});
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 const shot=async name=>writeFileSync(`out/${String(++shots).padStart(2,'0')}-${name}.png`,await phone.takeScreenshot(),'base64');
 const check=async where=>{
